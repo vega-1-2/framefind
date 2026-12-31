@@ -27,7 +27,7 @@ pkg update -y && pkg install -y git nodejs
 2. Clone this repository and start FrameFind:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/framefind.git
+git clone https://github.com/vega-1-2/framefind.git
 cd framefind
 bash termux-start.sh
 ```
