@@ -1,0 +1,24 @@
+{
+  "name": "framefind",
+  "version": "1.0.0",
+  "description": "Zero-dependency visual recognition web app for identifying movies, anime, short dramas, TV series, and any visual frame from uploads, screenshots, clips, or links. Termux-ready.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/server.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "movie-identifier",
+    "anime-recognition",
+    "short-drama",
+    "reverse-image-search",
+    "trace-moe",
+    "gemini-vision",
+    "termux"
+  ],
+  "license": "MIT"
+}

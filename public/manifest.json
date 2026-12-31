@@ -1,0 +1,17 @@
+{
+  "name": "FrameFind",
+  "short_name": "FrameFind",
+  "description": "Identify movies, anime, short dramas, and series from any screenshot, clip, or link.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#161411",
+  "theme_color": "#161411",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

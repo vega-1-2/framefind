@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FrameFind — Identify Movies, Anime &amp; Short Dramas from Any Frame</title>
+  <meta name="description" content="Upload a screenshot, drop a video frame, or paste any link to identify movies, anime, short dramas, K-dramas, C-dramas, and series with verified metadata and Termux support." />
+  <meta name="theme-color" content="#14120f" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="grain-layer" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" id="brand-home" aria-label="FrameFind home">
+        <img src="./assets/icon.svg" alt="" width="28" height="28" class="brand-icon" />
+        <span class="brand-name">FrameFind</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-btn active" id="nav-identify" data-view="identify">Identify</button>
+        <button type="button" class="nav-btn" id="nav-history" data-view="history">
+          History
+          <span class="nav-count" id="history-count" hidden>0</span>
+        </button>
+        <button type="button" class="nav-btn" id="nav-termux" aria-haspopup="dialog">Termux</button>
+        <button type="button" class="nav-settings-btn" id="nav-settings" aria-haspopup="dialog" aria-label="Open engine settings">
+          <span class="status-dot" id="engine-status-dot" aria-hidden="true"></span>
+          <svg class="settings-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+            <circle cx="9" cy="6" r="2" fill="#1b1814"/><circle cx="15" cy="12" r="2" fill="#1b1814"/><circle cx="10" cy="18" r="2" fill="#1b1814"/>
+          </svg>
+          <span class="settings-btn-label" id="engine-status-label">Setup</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-shell" id="top">
+    <!-- Primary Identify View -->
+    <section id="view-identify" class="view-section">
+      <div class="hero-block">
+        <h1 class="hero-title">Identify any frame.</h1>
+        <p class="hero-subtitle">
+          Upload a screenshot, pick a moment from a clip, or paste a link to uncover the movie, anime, short drama, or series behind it.
+        </p>
+      </div>
+
+      <!-- Unified Finder Stage -->
+      <div class="finder-stage" id="finder-stage">
+        <!-- Category Selector -->
+        <div class="category-bar" role="tablist" aria-label="Category focus">
+          <button type="button" class="cat-tab active" role="tab" aria-selected="true" data-category="auto" id="cat-auto">Auto</button>
+          <button type="button" class="cat-tab" role="tab" aria-selected="false" data-category="movie" id="cat-movie">Movie</button>
+          <button type="button" class="cat-tab" role="tab" aria-selected="false" data-category="anime" id="cat-anime">Anime</button>
+          <button type="button" class="cat-tab" role="tab" aria-selected="false" data-category="short-drama" id="cat-short-drama">Short Drama</button>
+          <button type="button" class="cat-tab" role="tab" aria-selected="false" data-category="series" id="cat-series">Series</button>
+        </div>
+
+        <!-- Upload / Drop Frame Well -->
+        <div class="drop-well" id="drop-well" tabindex="0" role="button" aria-label="Drop an image or video clip, paste a screenshot, or click to upload">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+
+          <input type="file" id="file-input" accept="image/*,video/mp4,video/webm,video/quicktime" hidden />
+          <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
+
+          <!-- Empty State -->
+          <div class="drop-empty" id="drop-empty">
+            <div class="drop-icon-wrap" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <circle cx="9" cy="10" r="1.5"/>
+                <path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18"/>
+              </svg>
+            </div>
+            <p class="drop-headline">Drop a screenshot, image, or short video clip</p>
+            <p class="drop-sub">JPG, PNG, WebP, MP4, WebM · or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste</p>
+            <div class="drop-actions">
+              <button type="button" class="btn-secondary" id="btn-choose-file">Choose file</button>
+              <button type="button" class="btn-ghost" id="btn-camera">Use camera</button>
+            </div>
+          </div>
+
+          <!-- Selected Preview State -->
+          <div class="drop-preview" id="drop-preview" hidden>
+            <div class="preview-media-wrap">
+              <img id="preview-image" alt="Selected frame preview" />
+              <video id="preview-video" playsinline muted controls hidden></video>
+              <button type="button" class="btn-clear-media" id="btn-clear-media" aria-label="Remove selected media">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+            <div class="preview-meta-bar">
+              <span class="preview-filename" id="preview-filename">screenshot.jpg</span>
+              <span class="preview-spec" id="preview-spec"></span>
+            </div>
+            <div class="video-scrubber-bar" id="video-scrubber-bar" hidden>
+              <label for="video-frame-slider" class="scrubber-label">
+                Pick frame <span id="video-time-label" class="mono">00:00</span>
+              </label>
+              <input type="range" id="video-frame-slider" min="0" max="100" step="0.1" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- URL Input Row -->
+        <form class="url-form" id="analyze-form" novalidate>
+          <div class="url-input-wrap">
+            <svg class="url-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <input
+              type="url"
+              id="url-input"
+              placeholder="Or paste an image, YouTube, TikTok, Instagram, or web link..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="btn-paste-url" id="btn-paste-url" title="Paste link from clipboard">Paste</button>
+          </div>
+
+          <button type="submit" class="btn-primary" id="btn-identify">
+            <span class="btn-label">Identify</span>
+            <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Optional Context Hint -->
+        <div class="hint-row">
+          <button type="button" class="hint-toggle" id="hint-toggle" aria-expanded="false" aria-controls="hint-panel">
+            + Add optional clue (dialogue, actor, app name)
+          </button>
+          <div class="hint-panel" id="hint-panel" hidden>
+            <input
+              type="text"
+              id="hint-input"
+              maxlength="300"
+              placeholder="e.g., saw on Instagram Reels, Korean dialogue, CEO billionaire short drama..."
+            />
+          </div>
+        </div>
+
+        <!-- Inline Error Banner -->
+        <div class="alert-banner alert-error" id="error-banner" role="alert" hidden>
+          <span id="error-text"></span>
+          <button type="button" class="alert-dismiss" id="error-dismiss" aria-label="Dismiss error">&times;</button>
+        </div>
+
+        <!-- Live Engine Mode Hint -->
+        <div class="mode-strip" id="mode-strip">
+          <span id="mode-summary">Anime frame index ready (no key needed).</span>
+          <button type="button" class="link-btn" id="mode-setup-btn">Enable Movies &amp; Short Dramas &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Analysis Progress Stage -->
+      <div class="progress-stage" id="progress-stage" hidden aria-live="polite">
+        <div class="progress-header">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="progress-title" id="progress-title">Analyzing frame…</span>
+        </div>
+        <ol class="step-list" id="progress-steps">
+          <li data-step="input">Preparing image or link</li>
+          <li data-step="trace">Checking anime scene index</li>
+          <li data-step="vision">Running visual recognition</li>
+          <li data-step="metadata">Verifying title &amp; metadata</li>
+        </ol>
+      </div>
+
+      <!-- Results Area -->
+      <section class="results-stage" id="results-stage" hidden aria-live="polite">
+        <!-- Populated dynamically by app.js -->
+      </section>
+
+      <!-- Editorial Visual Gallery (shown before results) -->
+      <section class="showcase-strip" id="showcase-strip" aria-label="Supported visual categories">
+        <div class="showcase-header">
+          <h2 class="section-eyebrow">What FrameFind Recognizes</h2>
+          <p class="showcase-note">Built for real frames, subtitles, crops, and vertical clips across every screen.</p>
+        </div>
+        <div class="showcase-grid">
+          <article class="showcase-item" data-pick-cat="movie">
+            <div class="showcase-media">
+              <img src="./assets/cinema.jpg" alt="Atmospheric rainy diner street cinema frame" loading="lazy" />
+            </div>
+            <div class="showcase-copy">
+              <h3>Feature Movies</h3>
+              <p>Hollywood, Bollywood, Korean, European, indie, and animated films from stills, actors, or scenes.</p>
+            </div>
+          </article>
+          <article class="showcase-item" data-pick-cat="anime">
+            <div class="showcase-media">
+              <img src="./assets/anime.jpg" alt="Hand-painted sunset hillside coastal train crossing anime art" loading="lazy" />
+            </div>
+            <div class="showcase-copy">
+              <h3>Anime &amp; Donghua</h3>
+              <p>Exact episode, timestamp, and looping scene preview via the free trace.moe frame index and AniList.</p>
+            </div>
+          </article>
+          <article class="showcase-item" data-pick-cat="short-drama">
+            <div class="showcase-media">
+              <img src="./assets/drama.jpg" alt="Modern East Asian rooftop cafe drama frame at dusk" loading="lazy" />
+            </div>
+            <div class="showcase-copy">
+              <h3>Short Dramas &amp; Series</h3>
+              <p>ReelShort, DramaBox, K-dramas, C-dramas, web series, and vertical clips with subtitle and watermark cues.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- History View -->
+    <section id="view-history" class="view-section" hidden>
+      <div class="view-head">
+        <div>
+          <h2 class="view-title">Identification History</h2>
+          <p class="view-subtitle">Saved privately on this device. Click any entry to reopen details or copy the title.</p>
+        </div>
+        <button type="button" class="btn-ghost danger-text" id="btn-clear-history">Clear all</button>
+      </div>
+      <div class="history-filter-wrap">
+        <input type="search" id="history-search" placeholder="Filter by title or category..." />
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>FrameFind · Open visual media identifier</span>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" id="footer-termux">Run in Termux</button>
+        <button type="button" class="footer-link-btn" id="footer-settings">API Settings</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Settings Dialog -->
+  <dialog class="modal-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="settings-title">Recognition Engines</h2>
+        <p class="modal-sub">Anime frame lookup works free without keys. Add a free Gemini key for universal recognition.</p>
+      </div>
+      <button type="button" class="modal-close" data-close-dialog="settings-dialog" aria-label="Close settings">&times;</button>
+    </div>
+
+    <form id="settings-form" class="modal-body">
+      <div class="engine-status-list" id="dialog-engine-list"></div>
+
+      <div class="field-group">
+        <label for="cfg-gemini-key">
+          Gemini API Key <span class="label-tag">Free tier available</span>
+        </label>
+        <input type="password" id="cfg-gemini-key" autocomplete="off" placeholder="Paste key from Google AI Studio (AIza...)" />
+        <p class="field-help">
+          Unlocks exact visual identification for Movies, Short Dramas (ReelShort, DramaBox), K-Dramas, C-Dramas, TV Series, Comics, and Games.
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free key &rarr;</a>
+        </p>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="cfg-gemini-model">Gemini Model</label>
+          <select id="cfg-gemini-model">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast &amp; Free-Tier)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (Balanced)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Highest Accuracy)</option>
+          </select>
+        </div>
+
+        <label class="checkbox-field" for="cfg-grounding">
+          <input type="checkbox" id="cfg-grounding" />
+          <span>Enable Google Search grounding <small>(billing-enabled keys)</small></span>
+        </label>
+      </div>
+
+      <details class="advanced-details">
+        <summary>Optional providers (OpenAI-compatible, TMDB, trace.moe)</summary>
+        <div class="advanced-inner">
+          <div class="field-group">
+            <label for="cfg-openai-key">OpenAI-Compatible Vision API Key</label>
+            <input type="password" id="cfg-openai-key" autocomplete="off" placeholder="sk-... (OpenAI, OpenRouter, Groq)" />
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="cfg-openai-base">Base URL</label>
+              <input type="url" id="cfg-openai-base" placeholder="https://api.openai.com/v1" />
+            </div>
+            <div class="field-group">
+              <label for="cfg-openai-model">Model</label>
+              <input type="text" id="cfg-openai-model" placeholder="gpt-4o-mini" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="cfg-tmdb-key">TMDB API Key <small>(richer posters)</small></label>
+              <input type="password" id="cfg-tmdb-key" autocomplete="off" placeholder="Optional" />
+            </div>
+            <div class="field-group">
+              <label for="cfg-trace-key">trace.moe Key <small>(higher quota)</small></label>
+              <input type="password" id="cfg-trace-key" autocomplete="off" placeholder="Optional" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <label class="checkbox-field persist-env-row" id="persist-env-row" for="cfg-save-server" hidden>
+        <input type="checkbox" id="cfg-save-server" />
+        <span>Also save keys to local Termux <code>.env</code> file (gitignored, localhost only)</span>
+      </label>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost" id="btn-clear-keys">Clear saved keys</button>
+        <div class="modal-foot-right">
+          <button type="button" class="btn-secondary" data-close-dialog="settings-dialog">Cancel</button>
+          <button type="submit" class="btn-primary">Save Settings</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Termux Guide Dialog -->
+  <dialog class="modal-dialog" id="termux-dialog" aria-labelledby="termux-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="termux-title">Run on Android with Termux</h2>
+        <p class="modal-sub">Zero npm dependencies. Runs straight on your phone in seconds.</p>
+      </div>
+      <button type="button" class="modal-close" data-close-dialog="termux-dialog" aria-label="Close Termux guide">&times;</button>
+    </div>
+
+    <div class="modal-body termux-body">
+      <div class="cmd-block">
+        <div class="cmd-head">
+          <span>1. Install git &amp; Node.js</span>
+          <button type="button" class="copy-cmd-btn" data-copy-target="cmd-1">Copy</button>
+        </div>
+        <pre id="cmd-1" class="mono">pkg update -y && pkg install -y git nodejs</pre>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-head">
+          <span>2. Clone &amp; launch FrameFind</span>
+          <button type="button" class="copy-cmd-btn" data-copy-target="cmd-2">Copy</button>
+        </div>
+        <pre id="cmd-2" class="mono">git clone https://github.com/YOUR_USERNAME/framefind.git
+cd framefind
+bash termux-start.sh</pre>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-head">
+          <span>3. Open in your phone browser</span>
+          <button type="button" class="copy-cmd-btn" data-copy-target="cmd-3">Copy</button>
+        </div>
+        <pre id="cmd-3" class="mono">http://127.0.0.1:3000</pre>
+      </div>
+
+      <p class="termux-tip">
+        Tip: In Chrome on Android, open <strong>Menu &rarr; Add to Home screen</strong> while FrameFind is open to use it like a standalone app.
+      </p>
+    </div>
+  </dialog>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
